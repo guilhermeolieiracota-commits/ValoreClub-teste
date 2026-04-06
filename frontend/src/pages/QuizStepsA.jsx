@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProgressBar, QuizLayout, QuizButton, NavButtons } from '../components/QuizComponents';
 import { ASSETS } from '../data/mock';
@@ -6,7 +6,74 @@ import { ASSETS } from '../data/mock';
 // Step 1 - Home / Welcome
 export const HomePage = () => {
   const navigate = useNavigate();
-  const [muted, setMuted] = useState(true);
+  const [isMuted, setIsMuted] = useState(true);
+  const videoRef = useRef(null);
+
+  // Force autoplay: React has a known issue where the muted JSX prop
+  // doesn't always map to the DOM property. We set it imperatively.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+
+    // Force muted on the DOM element (React bug workaround)
+    v.muted = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+
+    const attemptPlay = () => {
+      if (!v.paused) return; // already playing
+      v.muted = true;
+      v.play().catch(() => {});
+    };
+
+    // Try immediately
+    attemptPlay();
+
+    // Retry on media events
+    v.addEventListener('loadeddata', attemptPlay);
+    v.addEventListener('canplay', attemptPlay);
+    v.addEventListener('canplaythrough', attemptPlay);
+
+    // Polling fallback: keep trying every 500ms for 10 seconds
+    let attempts = 0;
+    const interval = setInterval(() => {
+      attempts++;
+      attemptPlay();
+      if (!v.paused || attempts > 20) clearInterval(interval);
+    }, 500);
+
+    // Also play on first user interaction (strictest browser policy)
+    const userGesture = () => {
+      attemptPlay();
+      document.removeEventListener('touchstart', userGesture);
+      document.removeEventListener('click', userGesture);
+      document.removeEventListener('scroll', userGesture);
+    };
+    document.addEventListener('touchstart', userGesture, { once: true, passive: true });
+    document.addEventListener('click', userGesture, { once: true });
+    document.addEventListener('scroll', userGesture, { once: true, passive: true });
+
+    return () => {
+      clearInterval(interval);
+      v.removeEventListener('loadeddata', attemptPlay);
+      v.removeEventListener('canplay', attemptPlay);
+      v.removeEventListener('canplaythrough', attemptPlay);
+      document.removeEventListener('touchstart', userGesture);
+      document.removeEventListener('click', userGesture);
+      document.removeEventListener('scroll', userGesture);
+    };
+  }, []);
+
+  const toggleMute = () => {
+    const v = videoRef.current;
+    if (v) {
+      const next = !isMuted;
+      v.muted = next;
+      setIsMuted(next);
+      if (v.paused) v.play().catch(() => {});
+    }
+  };
 
   return (
     <>
@@ -29,22 +96,24 @@ export const HomePage = () => {
           <div className="my-6 sm:my-8 flex justify-center">
             <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md aspect-[9/16] rounded-xl overflow-hidden border-2 border-gold-premium shadow-elegant">
               <video
+                ref={videoRef}
                 src={ASSETS.heroVideo}
                 autoPlay
                 loop
-                muted={!muted}
+                muted
                 playsInline
+                preload="auto"
                 className="w-full h-full object-cover animate-fade-in"
               />
               <button
-                onClick={() => setMuted(!muted)}
+                onClick={toggleMute}
                 className="absolute bottom-4 right-4 p-3 rounded-full bg-navy-deep/80 border border-gold-premium/50 text-gold-premium hover:bg-navy-deep transition-all duration-300 backdrop-blur-sm"
-                aria-label={muted ? 'Ativar som' : 'Mutar'}
+                aria-label={isMuted ? 'Ativar som' : 'Mutar'}
               >
-                {muted ? (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
-                ) : (
+                {isMuted ? (
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
                 )}
               </button>
             </div>
