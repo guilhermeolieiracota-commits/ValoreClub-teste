@@ -1,0 +1,35 @@
+/* App container — full screen app feel */
+.app-container {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+}
+
+/* Slide Transitions */
+.slide-container {
+  will-change: transform, opacity;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease;
+}
+.slide-active {
+  transform: translateX(0);
+  opacity: 1;
+}
+.slide-exit-left {
+  transform: translateX(-30%);
+  opacity: 0;
+}
+.slide-exit-right {
+  transform: translateX(30%);
+  opacity: 0;
+}
+.slide-enter-right {
+  transform: translateX(30%);
+  opacity: 0;
+}
+.slide-enter-left {
+  transform: translateX(-30%);
+  opacity: 0;
+}
