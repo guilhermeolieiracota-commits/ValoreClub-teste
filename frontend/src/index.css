@@ -89,3 +89,57 @@ code {
 ::-webkit-scrollbar-thumb:hover {
   background: #d4a85380;
 }
+
+/* Mobile Optimizations */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overscroll-behavior-y: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Safe area for notch devices */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Fix 100vh on mobile browsers */
+@supports (min-height: 100dvh) {
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+}
+
+/* Touch manipulation for all interactive elements */
+button, a, [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent zoom on inputs on iOS */
+input, select, textarea {
+  font-size: 16px !important;
+}
+
+/* Better image rendering on mobile */
+img, video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Ensure videos don't overflow on mobile */
+video {
+  object-fit: cover;
+}
+
+/* Mobile-first breakpoint utilities */
+@media (max-width: 640px) {
+  .container {
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+}

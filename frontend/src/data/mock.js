@@ -63,4 +63,4 @@ export const NOTIFICATION_NAMES = [
   'Roberto', 'Fernanda', 'Pedro', 'Camila', 'Bruno',
 ];
 
-export const CHECKOUT_URL = 'https://pay.cakto.com.br/36uzjmf';
+export const CHECKOUT_URL = '';

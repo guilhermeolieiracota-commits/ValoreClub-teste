@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ProgressBar, QuizLayout, QuizButton, NavButtons } from '../components/QuizComponents';
-import { ASSETS, FEEDBACK_IMAGES, QUIZ_OPTIONS_STEP11, INCLUDED_FEATURES, NOTIFICATION_NAMES, CHECKOUT_URL } from '../data/mock';
+import { ASSETS, FEEDBACK_IMAGES, QUIZ_OPTIONS_STEP11, INCLUDED_FEATURES, NOTIFICATION_NAMES } from '../data/mock';
 import { toast } from 'sonner';
 
 // Step 9 - Existing Videos
@@ -342,21 +342,10 @@ export const FinalPage = () => {
             )}
           </div>
 
-          {/* Pricing */}
-          <div className="max-w-2xl mx-auto bg-gradient-to-br from-gold-premium/20 to-gold-light/20 border-2 border-gold-premium rounded-lg p-4 sm:p-8 text-center">
-            <div className="space-y-3 sm:space-y-4">
-              <p className="text-muted-foreground text-base sm:text-lg line-through">De R$ 197,00</p>
-              <p className="text-3xl sm:text-5xl md:text-6xl font-bold text-gold-premium">por 12x R$9,00</p>
-              <p className="text-lg sm:text-2xl text-foreground font-sans">
-                ou <span className="font-bold text-gold-light">R$77,90</span> à vista
-              </p>
-            </div>
-          </div>
-
           {/* CTA */}
           <div className="text-center space-y-4 sm:space-y-6">
             <QuizButton
-              onClick={() => window.open(CHECKOUT_URL, '_blank')}
+              onClick={() => {}}
               className="text-base sm:text-2xl px-8 sm:px-16 py-4 sm:py-6 animate-pulse w-full sm:w-auto"
             >
               Desbloquear acesso ao Influencer Academy
